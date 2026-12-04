@@ -37,3 +37,42 @@ Para rodar os testes automatizados:
 ```bash
 python manage.py test
 ```
+## Endpoints
+
+| Verbo  | Rota                        | Descrição                              | Status |
+|--------|-----------------------------|----------------------------------------|--------|
+| GET    | /api/vagas/               | Lista as vagas                         | 200 |
+| POST   | /api/vagas/               | Cria uma vaga                          | 201 |
+| GET    | /api/vagas/<id>/          | Detalha uma vaga                       | 200 |
+| PUT    | /api/vagas/<id>/          | Substitui uma vaga                     | 200 |
+| PATCH  | /api/vagas/<id>/          | Altera uma vaga parcialmente           | 200 |
+| DELETE | /api/vagas/<id>/          | Remove uma vaga                        | 204 |
+| POST   | /api/vagas/<id>/encerrar/ | Encerra a vaga (aberta=false)        | 200 |
+| GET    | /api/vagas/resumo/        | Resumo com totais e salário médio      | 200 |
+
+A rota principal usa ModelViewSet com DefaultRouter. A rota /api/vagas/resumo/ é a auxiliar, feita com APIView.
+
+## Filtros
+
+Na listagem, por query string (podem ser combinados):
+
+- ?modalidade=remoto (aceita presencial, remoto ou hibrido)
+- ?aberta=true (ou false)
+- ?salario_min=5000
+
+Exemplo: GET /api/vagas/?modalidade=remoto&aberta=true&salario_min=5000
+
+## Validações
+
+- titulo precisa ter pelo menos 5 caracteres.
+- salario precisa ser maior que 0.
+- modalidade deve ser Presencial, Remoto ou Híbrido.
+
+## Códigos de erro
+
+| Status | Quando acontece |
+|--------|-----------------|
+| 400 | Dados inválidos ou filtro com valor inválido |
+| 404 | Vaga com id inexistente |
+| 405 | Verbo não permitido na rota (ex.: PUT em /api/vagas/) |
+| 409 | Tentar encerrar uma vaga que já está encerrada |
