@@ -76,3 +76,92 @@ Exemplo: GET /api/vagas/?modalidade=remoto&aberta=true&salario_min=5000
 | 404 | Vaga com id inexistente |
 | 405 | Verbo não permitido na rota (ex.: PUT em /api/vagas/) |
 | 409 | Tentar encerrar uma vaga que já está encerrada |
+## Exemplos de requisição e resposta
+
+### GET /api/vagas/
+Resposta (200):
+```json
+[
+  {
+    "id": 1,
+    "titulo": "Desenvolvedor Python",
+    "empresa": "Tech Soluções",
+    "descricao": "Atuação com Django e APIs REST.",
+    "salario": "8500.00",
+    "modalidade": "Remoto",
+    "aberta": true,
+    "publicada_em": "2026-12-04T19:52:10.123456-03:00"
+  }
+]
+```
+
+### POST /api/vagas/
+Requisição:
+```json
+{
+  "titulo": "Desenvolvedor Python",
+  "empresa": "Tech Soluções",
+  "descricao": "Atuação com Django e APIs REST.",
+  "salario": 8500,
+  "modalidade": "remoto"
+}
+```
+Resposta (201): mesmo JSON do GET, com `id`, `aberta: true` e `publicada_em` preenchidos.
+
+### GET /api/vagas/1/
+Resposta (200): objeto da vaga, igual ao item da listagem.
+
+### PUT /api/vagas/1/
+Requisição (todos os campos):
+```json
+{
+  "titulo": "Desenvolvedor Python Pleno",
+  "empresa": "Tech Soluções",
+  "descricao": "Atuação com Django e APIs REST.",
+  "salario": 9500,
+  "modalidade": "hibrido",
+  "aberta": true
+}
+```
+Resposta (200): vaga atualizada.
+
+### PATCH /api/vagas/1/
+Requisição:
+```json
+{ "salario": 10000 }
+```
+Resposta (200): vaga atualizada.
+
+### DELETE /api/vagas/1/
+Resposta (204): sem corpo.
+
+### POST /api/vagas/1/encerrar/
+Resposta (200): vaga com `"aberta": false`.
+
+Se a vaga já estiver encerrada, resposta (409):
+```json
+{ "detail": "Esta vaga já está encerrada." }
+```
+
+### GET /api/vagas/resumo/
+Resposta (200):
+```json
+{
+  "total_vagas": 3,
+  "vagas_abertas": 2,
+  "vagas_encerradas": 1,
+  "salario_medio": 7833.33,
+  "por_modalidade": { "Remoto": 2, "Presencial": 1 }
+}
+```
+
+### Exemplo de erro de validação (400)
+Requisição: `POST /api/vagas/` com `{ "titulo": "Dev", "salario": 0 }`
+
+```json
+{
+  "titulo": ["O título da vaga deve ter pelo menos 5 caracteres."],
+  "salario": ["O salário deve ser maior que zero."]
+}
+```
+(Também vêm as mensagens dos campos obrigatórios que faltaram.)
