@@ -76,6 +76,7 @@ Exemplo: GET /api/vagas/?modalidade=remoto&aberta=true&salario_min=5000
 | 404 | Vaga com id inexistente |
 | 405 | Verbo não permitido na rota (ex.: PUT em /api/vagas/) |
 | 409 | Tentar encerrar uma vaga que já está encerrada |
+
 ## Exemplos de requisição e resposta
 
 ### GET /api/vagas/
