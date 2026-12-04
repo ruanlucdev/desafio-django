@@ -1,0 +1,39 @@
+# Vagas de Emprego - Desafio de Django
+
+API REST feita com Django e Django REST Framework para o Desafio de Django.
+
+**Grupo 41**
+- Nome 1
+- Nome 2
+- Nome Camilla Victória Ferreira Costa
+- Nome 4
+- Nome 5
+
+## Problema
+
+Um portal de empregos publica vagas e precisa controlar as candidaturas. Esta API cuida do cadastro das vagas (título, empresa, salário, modalidade) e permite listar, filtrar, editar e encerrar vagas, além de um resumo com estatísticas.
+
+## Como instalar e rodar
+
+Requisitos: Python 3.12 ou superior.
+
+```bash
+git clone https://github.com/ruanlucdev/desafio-django.git
+cd desafio-django
+python -m venv venv
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # Linux/Mac
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+- API: http://127.0.0.1:8000/api/vagas/
+- Admin: http://127.0.0.1:8000/admin/
+
+Para rodar os testes automatizados:
+
+```bash
+python manage.py test
+```
