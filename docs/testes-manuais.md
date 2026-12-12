@@ -37,5 +37,9 @@ Excluir vaga com candidaturas vinculadas |HTTP 409 Conflict	 |Aprovado	 |Exclus�
 
 ![Delete vaga](imagem-teste/teste409.png)
 
+Listar empresas (GET /api/empresas/)	|HTTP 200 — registros exibidos	|Aprovado
 
+Listar candidatos (GET /api/candidatos/)	|HTTP 200 — registros exibidos	|Aprovado
+
+Listar candidaturas (GET /api/candidaturas/)	|HTTP 200 — registros exibidos	|Aprovado
 
