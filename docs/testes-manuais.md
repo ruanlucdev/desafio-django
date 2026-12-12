@@ -1,4 +1,4 @@
-##Registro de testes manuais
+# Registro de testes manuais
 
 Teste	 |Resultado esperado	          |Resultado obtido     	|Situação
 
@@ -42,4 +42,8 @@ Listar empresas (GET /api/empresas/)	|HTTP 200 — registros exibidos	|Aprovado
 Listar candidatos (GET /api/candidatos/)	|HTTP 200 — registros exibidos	|Aprovado
 
 Listar candidaturas (GET /api/candidaturas/)	|HTTP 200 — registros exibidos	|Aprovado
+
+# Login Admin
+
+![Login](imagem-teste/testeadmin.png)
 
