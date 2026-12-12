@@ -141,3 +141,10 @@ class CandidaturaSerializer(serializers.ModelSerializer):
                 }
             },
         }
+
+    def validate_pretensao_salarial(self, value):
+        if value is not None and value <= 0:
+            raise serializers.ValidationError(
+                "A pretensão salarial deve ser maior que zero."
+            )
+        return value

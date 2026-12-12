@@ -4,15 +4,40 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Vaga
+from .models import Empresa, Vaga
 from .serializers import VagaSerializer
 
 
 class VagaAPITests(APITestCase):
     def setUp(self):
+        self.empresa_tech = Empresa.objects.create(
+            razao_social="Tech Brasil",
+            cnpj="11111111000101",
+            setor="Tecnologia",
+        )
+        self.empresa_dados = Empresa.objects.create(
+            razao_social="Dados SA",
+            cnpj="22222222000102",
+            setor="Dados",
+        )
+        self.empresa_qualidade = Empresa.objects.create(
+            razao_social="Qualidade Ltda",
+            cnpj="33333333000103",
+            setor="Qualidade",
+        )
+        self.empresa_inovacao = Empresa.objects.create(
+            razao_social="Inovação",
+            cnpj="44444444000104",
+            setor="Tecnologia",
+        )
+        self.empresa_x = Empresa.objects.create(
+            razao_social="Empresa X",
+            cnpj="55555555000105",
+            setor="Geral",
+        )
         self.vaga_remota = Vaga.objects.create(
             titulo="Desenvolvedor Python",
-            empresa="Tech Brasil",
+            empresa=self.empresa_tech,
             descricao="Atuar no backend com Django e DRF.",
             salario=Decimal("7500.00"),
             modalidade="Remoto",
@@ -20,7 +45,7 @@ class VagaAPITests(APITestCase):
         )
         self.vaga_hibrida = Vaga.objects.create(
             titulo="Analista de Dados",
-            empresa="Dados SA",
+            empresa=self.empresa_dados,
             descricao="Modelagem e pipelines de dados.",
             salario=Decimal("5200.00"),
             modalidade="Híbrido",
@@ -28,7 +53,7 @@ class VagaAPITests(APITestCase):
         )
         self.vaga_encerrada = Vaga.objects.create(
             titulo="Estágio em QA",
-            empresa="Qualidade Ltda",
+            empresa=self.empresa_qualidade,
             descricao="Testes manuais e automatizados.",
             salario=Decimal("2000.00"),
             modalidade="Presencial",
@@ -53,7 +78,7 @@ class VagaAPITests(APITestCase):
         payload = {
             "id": 9999,
             "titulo": "Engenheiro de Software",
-            "empresa": "Inovação",
+            "empresa": self.empresa_inovacao.pk,
             "descricao": "Desenvolvimento de APIs REST.",
             "salario": "9000.00",
             "modalidade": "hibrido",
@@ -79,7 +104,7 @@ class VagaAPITests(APITestCase):
         # PUT update -> 200
         put_payload = {
             "titulo": "Engenheiro Backend Sênior",
-            "empresa": "Inovação",
+            "empresa": self.empresa_inovacao.pk,
             "descricao": "Arquitetura e liderança técnica.",
             "salario": "12000.00",
             "modalidade": "remoto",
@@ -106,7 +131,7 @@ class VagaAPITests(APITestCase):
         list_url = reverse("vaga-list")
         payload_invalido = {
             "titulo": "Dev",
-            "empresa": "Empresa X",
+            "empresa": self.empresa_x.pk,
             "descricao": "Descrição válida",
             "salario": "0.00",
             "modalidade": "remoto",
@@ -121,7 +146,7 @@ class VagaAPITests(APITestCase):
         # Título com espaços apenas não deve burlar o tamanho mínimo
         payload_espacos = {
             "titulo": "   abc  ",
-            "empresa": "Empresa X",
+            "empresa": self.empresa_x.pk,
             "descricao": "Descrição válida",
             "salario": "-100.00",
             "modalidade": "presencial",

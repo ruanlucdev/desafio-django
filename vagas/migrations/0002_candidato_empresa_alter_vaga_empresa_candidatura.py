@@ -4,6 +4,51 @@ import django.db.models.deletion
 from django.db import migrations, models
 
 
+def migrar_empresas_vagas(apps, schema_editor):
+    Empresa = apps.get_model("vagas", "Empresa")
+    Vaga = apps.get_model("vagas", "Vaga")
+    db_alias = schema_editor.connection.alias
+    vagas = Vaga.objects.using(db_alias).all()
+    if not vagas.exists():
+        return
+    empresas_por_nome = {}
+    contador = 1
+    for vaga in vagas:
+        nome_empresa = (vaga.empresa_nome or "Empresa").strip() or "Empresa"
+        empresa = empresas_por_nome.get(nome_empresa)
+        if empresa is None:
+            empresa = (
+                Empresa.objects.using(db_alias)
+                .filter(razao_social=nome_empresa[:150])
+                .first()
+            )
+        if empresa is None:
+            while (
+                Empresa.objects.using(db_alias)
+                .filter(cnpj=f"{contador:014d}")
+                .exists()
+            ):
+                contador += 1
+            empresa = Empresa.objects.using(db_alias).create(
+                razao_social=nome_empresa[:150],
+                cnpj=f"{contador:014d}",
+                setor="Nao informado",
+            )
+            contador += 1
+        empresas_por_nome[nome_empresa] = empresa
+        vaga.empresa = empresa
+        vaga.save(update_fields=["empresa"])
+
+
+def reverter_empresas_vagas(apps, schema_editor):
+    Vaga = apps.get_model("vagas", "Vaga")
+    db_alias = schema_editor.connection.alias
+    for vaga in Vaga.objects.using(db_alias).select_related("empresa").all():
+        if vaga.empresa_id is not None:
+            vaga.empresa_nome = vaga.empresa.razao_social[:120]
+            vaga.save(update_fields=["empresa_nome"])
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -18,7 +63,7 @@ class Migration(migrations.Migration):
                 ('nome', models.CharField(max_length=120)),
                 ('email', models.EmailField(max_length=254, unique=True)),
                 ('telefone', models.CharField(max_length=15)),
-                ('curriculo_url', models.URLField()),
+                ('curriculo_url', models.URLField(blank=True, null=True)),
             ],
             options={
                 'verbose_name': 'Candidato',
@@ -41,10 +86,30 @@ class Migration(migrations.Migration):
                 'ordering': ['razao_social'],
             },
         ),
+        migrations.RenameField(
+            model_name='vaga',
+            old_name='empresa',
+            new_name='empresa_nome',
+        ),
+        migrations.AlterField(
+            model_name='vaga',
+            name='empresa_nome',
+            field=models.CharField(max_length=120, null=True),
+        ),
+        migrations.AddField(
+            model_name='vaga',
+            name='empresa',
+            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.PROTECT, related_name='vagas', to='vagas.empresa'),
+        ),
+        migrations.RunPython(migrar_empresas_vagas, reverter_empresas_vagas),
         migrations.AlterField(
             model_name='vaga',
             name='empresa',
             field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='vagas', to='vagas.empresa'),
+        ),
+        migrations.RemoveField(
+            model_name='vaga',
+            name='empresa_nome',
         ),
         migrations.CreateModel(
             name='Candidatura',
@@ -52,7 +117,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('data_candidatura', models.DateTimeField(auto_now_add=True)),
                 ('status', models.CharField(choices=[('enviada', 'Enviada'), ('em_analise', 'Em análise'), ('entrevista', 'Entrevista'), ('aprovada', 'Aprovada'), ('recusada', 'Recusada')], default='enviada', max_length=20)),
-                ('pretensao_salarial', models.DecimalField(decimal_places=2, max_digits=10)),
+                ('pretensao_salarial', models.DecimalField(blank=True, decimal_places=2, max_digits=10, null=True)),
                 ('carta_apresentacao', models.TextField(blank=True, null=True)),
                 ('candidato', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='candidaturas', to='vagas.candidato')),
                 ('vaga', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='candidaturas', to='vagas.vaga')),

@@ -20,7 +20,7 @@ class Candidato(models.Model):
     nome = models.CharField(max_length=120)
     email = models.EmailField(unique=True)
     telefone = models.CharField(max_length=15)
-    curriculo_url = models.URLField()
+    curriculo_url = models.URLField(blank=True, null=True)
 
     def __str__(self):
         return self.nome
@@ -72,13 +72,12 @@ class Vaga(models.Model):
 
 
 class Candidatura(models.Model):
-    STATUS_CHOICES = [
-        ("enviada", "Enviada"),
-        ("em_analise", "Em análise"),
-        ("entrevista", "Entrevista"),
-        ("aprovada", "Aprovada"),
-        ("recusada", "Recusada"),
-    ]
+    class Status(models.TextChoices):
+        ENVIADA = "enviada", "Enviada"
+        EM_ANALISE = "em_analise", "Em análise"
+        ENTREVISTA = "entrevista", "Entrevista"
+        APROVADA = "aprovada", "Aprovada"
+        RECUSADA = "recusada", "Recusada"
 
     vaga = models.ForeignKey(
         Vaga,
@@ -93,12 +92,14 @@ class Candidatura(models.Model):
     data_candidatura = models.DateTimeField(auto_now_add=True)
     status = models.CharField(
         max_length=20,
-        choices=STATUS_CHOICES,
-        default="enviada",
+        choices=Status.choices,
+        default=Status.ENVIADA,
     )
     pretensao_salarial = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        blank=True,
+        null=True,
     )
     carta_apresentacao = models.TextField(blank=True, null=True)
 

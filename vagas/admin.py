@@ -10,13 +10,11 @@ class EmpresaAdmin(admin.ModelAdmin):
         "razao_social",
         "cnpj",
         "setor",
-        "site",
     )
     list_filter = ("setor",)
     search_fields = (
         "razao_social",
         "cnpj",
-        "setor",
     )
 
 
@@ -27,7 +25,6 @@ class CandidatoAdmin(admin.ModelAdmin):
         "nome",
         "email",
         "telefone",
-        "curriculo_url",
     )
     list_filter = ("nome",)
     search_fields = (
@@ -64,19 +61,17 @@ class VagaAdmin(admin.ModelAdmin):
 class CandidaturaAdmin(admin.ModelAdmin):
     list_display = (
         "id",
-        "vaga",
         "candidato",
+        "vaga",
         "status",
-        "pretensao_salarial",
         "data_candidatura",
     )
     list_filter = (
         "status",
         "data_candidatura",
-        "vaga",
     )
     search_fields = (
-        "vaga__titulo",
         "candidato__nome",
         "candidato__email",
+        "vaga__titulo",
     )
