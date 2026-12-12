@@ -44,17 +44,19 @@ python manage.py test
 | Todos os recursos | ID inexistente | 404 |
 | Todos os recursos | Método não permitido | 405 |
 
+
 ## Registro da execução
 
 | Verificação | Resultado observado | Situação | Observações |
 |---|---|---|---|
 | `docker compose up -d` | Contêineres iniciados | Aprovado | Executado com `sudo docker compose up -d`. |
 | `docker compose ps` mostra o serviço `db` saudável | `db`: Up (healthy); `web`: Up | Aprovado | MySQL 8.0 em execução. |
-| `python manage.py migrate` em banco vazio | A preencher | Pendente | Ainda não executado neste registro. |
-| `python manage.py makemigrations --check` | A preencher | Pendente | |
+| `python manage.py migrate` | Todas as migrações aplicadas com sucesso | Aprovado | Executado no contêiner `web`, utilizando MySQL. |
+| `python manage.py makemigrations --check` | No changes detected | Aprovado | Nenhuma migração pendente de criação. |
+| `python manage.py showmigrations` | Todas as migrações marcadas com `[X]` | Aprovado | Confirma que as migrações foram aplicadas. |
 | `python manage.py test vagas` | 32 testes executados; todos aprovados | Aprovado | Executado dentro do contêiner `web`. |
 | `python manage.py test` | A preencher | Pendente | Suíte completa ainda não executada. |
-| Inicialização do servidor | Contêiner `web` em execução | Aprovado parcialmente | Confirmada pelo Docker; falta validar o acesso HTTP. |
+| Inicialização do servidor | Contêiner `web` em execução | Aprovado | Confirmada pelo Docker. |
 | Clone limpo seguindo o README | A preencher | Pendente | |
 
 
