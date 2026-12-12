@@ -1,14 +1,21 @@
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Avg, Count, Q
+from django.db.models.deletion import ProtectedError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Vaga
-from .serializers import MODALIDADE_ALIASES, VagaSerializer
+from .models import Candidato, Candidatura, Empresa, Vaga
+from .serializers import (
+    MODALIDADE_ALIASES,
+    CandidatoSerializer,
+    CandidaturaSerializer,
+    EmpresaSerializer,
+    VagaSerializer,
+)
 
 
 def _parse_bool_query_param(raw_value, param_name):
@@ -22,15 +29,68 @@ def _parse_bool_query_param(raw_value, param_name):
     )
 
 
-class VagaViewSet(viewsets.ModelViewSet):
-    """ViewSet CRUD completo para o recurso Vaga, com filtros e encerramento."""
+class ProtectedDestroyMixin:
+    protected_error_message = (
+        "Não é possível excluir este registro porque ele está em uso."
+    )
 
-    queryset = Vaga.objects.all()
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        try:
+            self.perform_destroy(instance)
+        except ProtectedError:
+            return Response(
+                {"detail": self.protected_error_message},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class EmpresaViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
+    queryset = Empresa.objects.all()
+    serializer_class = EmpresaSerializer
+    protected_error_message = (
+        "Não é possível excluir esta empresa porque ela está vinculada a vagas."
+    )
+
+
+class CandidatoViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
+    queryset = Candidato.objects.all()
+    serializer_class = CandidatoSerializer
+    protected_error_message = (
+        "Não é possível excluir este candidato porque ele possui candidaturas vinculadas."
+    )
+
+
+class CandidaturaViewSet(viewsets.ModelViewSet):
+    queryset = Candidatura.objects.select_related("vaga", "candidato").all()
+    serializer_class = CandidaturaSerializer
+
+
+class VagaViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
+    queryset = Vaga.objects.select_related("empresa").all()
     serializer_class = VagaSerializer
+    protected_error_message = (
+        "Não é possível excluir esta vaga porque ela possui candidaturas vinculadas."
+    )
 
     def get_queryset(self):
         queryset = super().get_queryset()
         params = self.request.query_params
+
+        empresa = params.get("empresa")
+        if empresa is not None and empresa.strip():
+            try:
+                empresa_id = int(empresa.strip())
+            except ValueError:
+                raise ValidationError(
+                    {
+                        "empresa": (
+                            "Valor inválido para 'empresa'. Informe um ID inteiro válido."
+                        )
+                    }
+                )
+            queryset = queryset.filter(empresa_id=empresa_id)
 
         modalidade = params.get("modalidade")
         if modalidade is not None and modalidade.strip():
@@ -77,8 +137,6 @@ class VagaViewSet(viewsets.ModelViewSet):
 
 
 class VagaResumoAPIView(APIView):
-    """Endpoint auxiliar baseado em APIView com estatísticas agregadas das vagas."""
-
     def get(self, request):
         agregados = Vaga.objects.aggregate(
             total_vagas=Count("id"),

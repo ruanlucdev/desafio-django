@@ -1,0 +1,41 @@
+erDiagram
+    EMPRESA {
+        bigint id PK
+        varchar(150) razao_social
+        varchar(14) cnpj UK
+        varchar(80) setor
+        varchar(200) site
+    }
+
+    VAGA {
+        bigint id PK
+        bigint empresa_id FK
+        varchar(150) titulo
+        text descricao
+        decimal(10,2) salario
+        varchar(20) modalidade
+        boolean aberta
+        datetime publicada_em
+    }
+
+    CANDIDATO {
+        bigint id PK
+        varchar(120) nome
+        varchar(254) email UK
+        varchar(15) telefone
+        varchar(200) curriculo_url
+    }
+
+    CANDIDATURA {
+        bigint id PK
+        bigint vaga_id FK,UK
+        bigint candidato_id FK,UK
+        datetime data_candidatura
+        varchar(20) status
+        decimal(10,2) pretensao_salarial
+        text carta_apresentacao
+    }
+
+    EMPRESA ||--o{ VAGA : disponibiliza
+    VAGA ||--o{ CANDIDATURA : recebe
+    CANDIDATO ||--o{ CANDIDATURA : realiza
