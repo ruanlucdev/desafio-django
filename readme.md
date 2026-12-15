@@ -22,6 +22,26 @@ Um portal de empregos precisa gerenciar empresas contratantes, vagas publicadas,
 - **python-dotenv**
 - **Docker e Docker Compose**
 
+## Estrutura do Projeto
+
+```text
+lima-projeto-1/
+├── core/                         # Configurações do projeto, rotas raiz, ASGI e WSGI
+├── docker/
+│   └── init/
+│       └── 01-grant-test-db.sh   # Concede permissões para o banco de testes (test_<DB_NAME>)
+├── docs/
+│   └── diagrama-er.mmd           # Diagrama Entidade-Relacionamento (Mermaid)
+├── vagas/                        # App principal (models, serializers, views, urls, admin, tests)
+├── .dockerignore
+├── .env.example                  # Modelo de variáveis de ambiente
+├── .gitignore
+├── docker-compose.yml            # Serviços db (MySQL 8.0) e web (Django)
+├── Dockerfile
+├── manage.py
+├── readme.md
+└── requirements.txt
+```
 
 ## Como instalar e rodar
 
