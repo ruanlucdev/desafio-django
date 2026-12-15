@@ -11,7 +11,17 @@ API REST feita com Django e Django REST Framework para o Desafio de Django.
 
 ## Problema
 
-Um portal de empregos publica vagas e precisa controlar as candidaturas. Esta API cuida do cadastro das vagas (título, empresa, salário, modalidade) e permite listar, filtrar, editar e encerrar vagas, além de um resumo com estatísticas.
+Um portal de empregos precisa gerenciar empresas contratantes, vagas publicadas, candidatos e candidaturas. Esta API REST permite o cadastro e gerenciamento completo de **Empresas**, **Vagas**, **Candidatos** e **Candidaturas**, oferecendo filtros na listagem de vagas, encerramento de vagas, proteção contra exclusão de registros vinculados e um endpoint de resumo com estatísticas.
+
+## Tecnologias
+
+- **Python 3.12+**
+- **Django 5.2.20**
+- **Django REST Framework**
+- **MySQL 8.0** (`mysqlclient`)
+- **python-dotenv**
+- **Docker e Docker Compose**
+
 
 ## Como instalar e rodar
 
