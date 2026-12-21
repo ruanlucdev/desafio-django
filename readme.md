@@ -3,11 +3,11 @@
 API REST feita com Django e Django REST Framework para o Desafio de Django.
 
 **Grupo 41**
-- Nome Ruan Lucas Almeida Lima
-- Nome Mileena Costa Marques
-- Nome Camilla Victória Ferreira Costa
-- Nome Lucas Lima Diniz
-- Nome Heriton Jones de Carvalho Sousa
+- Ruan Lucas Almeida Lima
+- Mileena Costa Marques
+- Camilla Victória Ferreira Costa
+- Lucas Lima Diniz
+- Heriton Jones de Carvalho Sousa
 
 ## Problema
 
