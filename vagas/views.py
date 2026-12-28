@@ -131,6 +131,7 @@ class VagaViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
             )
 
         vaga.aberta = False
+        
         vaga.save(update_fields=["aberta"])
         serializer = self.get_serializer(vaga)
         return Response(serializer.data, status=status.HTTP_200_OK)
