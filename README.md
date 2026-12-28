@@ -16,3 +16,11 @@ Clone o repositório:
 git clone https://github.com/ruanlucdev/desafio-django.git
 
 ''' bash    cd desafio-django 
+
+## Execução e testes
+
+Para executar os testes do projeto:
+
+```bash
+python manage.py test
+**pronto**
